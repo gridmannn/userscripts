@@ -5,7 +5,7 @@
 // @homepageURL  https://github.com/gridmannn/userscripts
 // @updateURL    https://raw.githubusercontent.com/gridmannn/userscripts/main/opendesktop-infinite-scroll.user.js
 // @downloadURL  https://raw.githubusercontent.com/gridmannn/userscripts/main/opendesktop-infinite-scroll.user.js
-// @version      1.3
+// @version      1.4
 // @description  Auto-loads the next page of opendesktop.org browse results as you scroll
 // @match        https://www.opendesktop.org/browse*
 // @grant        GM_registerMenuCommand
@@ -24,7 +24,7 @@
   });
   if (!enabled) return;
 
-  const CARD = '.product-browse-item-row'; // row = rownum + card
+  const CARD = '.product-browse-list-item'; // one wrapper per product
   const PAGER = 'ul.pagination';
   const TRIGGER_PX = 1200; // start loading when this close to the bottom
 
@@ -78,6 +78,8 @@
 
     const grid = first[0].parentElement;
     const seen = new Set([...first].map(cardKey));
+    const lastIdx = first[first.length - 1].querySelector('.rownum .index');
+    let num = lastIdx ? parseInt(lastIdx.textContent, 10) || 0 : 0;
     let next = nextUrl(document);
 
     const status = document.createElement('div');
@@ -101,7 +103,7 @@
           seen.add(k);
           const row = document.importNode(c, true);
           const idx = row.querySelector('.rownum .index');
-          if (idx) idx.textContent = seen.size;
+          if (idx) idx.textContent = ++num;
           grid.appendChild(row);
           added++;
         }
